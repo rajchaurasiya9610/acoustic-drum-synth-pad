@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="A browser-based drum machine and polyphonic synth pad built with the Web Audio API.">
+  <title>Acoustic Drum &amp; Synth Pad</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Acoustic Drum and Synth Pad home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <span class="brand-name">SONORA</span>
+          <span class="brand-subtitle">ACOUSTIC DRUM &amp; SYNTH PAD</span>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <span class="live-indicator"><span class="live-dot"></span> LIVE AUDIO</span>
+        <span class="topbar-divider"></span>
+        <span class="topbar-note">NO SAMPLES · JUST SOUND</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-row" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR MINI MUSIC STUDIO</p>
+          <h1 id="page-title">Make a little <span>noise.</span></h1>
+          <p class="intro-copy">Tap out a rhythm, layer a melody, and shape a sound that is yours.</p>
+        </div>
+        <div class="audio-status" id="audioStatus" aria-live="polite">
+          <span class="status-icon"><span class="status-icon-inner"></span></span>
+          <span><strong id="audioStatusTitle">Audio is ready</strong><small id="audioStatusText">Tap any pad to start the engine</small></span>
+        </div>
+      </section>
+
+      <section class="transport-panel panel" aria-label="Transport and global controls">
+        <div class="transport-main">
+          <button class="transport-button play-button" id="playButton" type="button" aria-label="Play sequencer">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/></svg>
+            <span id="playButtonLabel">Play</span>
+          </button>
+          <button class="transport-button stop-button" id="stopButton" type="button" aria-label="Stop sequencer" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+            <span>Stop</span>
+          </button>
+          <div class="transport-divider"></div>
+          <div class="tempo-control control-block">
+            <div class="control-heading"><label for="bpmSlider">TEMPO</label><output id="bpmValue" for="bpmSlider">112 <small>BPM</small></output></div>
+            <input id="bpmSlider" class="range-input tempo-range" type="range" min="60" max="180" value="112" step="1">
+            <div class="range-ends"><span>60</span><span>180</span></div>
+          </div>
+        </div>
+        <div class="master-control control-block">
+          <div class="control-heading"><label for="volumeSlider">MASTER</label><output id="volumeValue" for="volumeSlider">80%</output></div>
+          <div class="volume-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zm12.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05a4.5 4.5 0 0 0 2.5-4.02zm-2.5-9v2.06a7 7 0 0 1 0 13.88V21a9 9 0 0 0 0-18z" fill="currentColor"/></svg><input id="volumeSlider" class="range-input volume-range" type="range" min="0" max="100" value="80" step="1"></div>
+        </div>
+      </section>
+
+      <section class="visualizer-panel panel" aria-labelledby="visualizer-title">
+        <div class="section-topline">
+          <div class="section-heading compact-heading">
+            <span class="section-index">01</span>
+            <div><h2 id="visualizer-title">Signal monitor</h2><p>Live output visualization</p></div>
+          </div>
+          <div class="visualizer-controls" role="group" aria-label="Visualizer mode">
+            <button class="visual-mode active" type="button" data-mode="wave" aria-pressed="true">WAVEFORM</button>
+            <button class="visual-mode" type="button" data-mode="spectrum" aria-pressed="false">SPECTRUM</button>
+          </div>
+        </div>
+        <div class="visualizer-wrap">
+          <canvas id="visualizer" aria-label="Live audio waveform and spectrum visualization"></canvas>
+          <div class="visualizer-scale" aria-hidden="true"><span>+1.0</span><span>0.0</span><span>−1.0</span></div>
+          <div class="visualizer-bottom-labels" aria-hidden="true"><span>LOW</span><span>MID</span><span>HIGH</span></div>
+        </div>
+      </section>
+
+      <div class="instrument-grid">
+        <section class="instrument-panel panel" aria-labelledby="drums-title">
+          <div class="section-topline instrument-heading-row">
+            <div class="section-heading">
+              <span class="section-index">02</span>
+              <div><h2 id="drums-title">Drum machine</h2><p>Six voices · punch in a beat</p></div>
+            </div>
+            <span class="count-chip">6 PADS</span>
+          </div>
+          <div class="drum-grid" id="drumPads">
+            <button class="drum-pad pad-kick" type="button" data-drum="kick" data-key="Z" aria-label="Kick drum, keyboard Z">
+              <span class="pad-top"><span class="pad-number">01</span><span class="keycap">Z</span></span><span class="pad-symbol kick-symbol" aria-hidden="true"><i></i></span><span class="pad-name">KICK</span><span class="pad-description">Deep punch</span>
+            </button>
+            <button class="drum-pad pad-snare" type="button" data-drum="snare" data-key="X" aria-label="Snare drum, keyboard X">
+              <span class="pad-top"><span class="pad-number">02</span><span class="keycap">X</span></span><span class="pad-symbol snare-symbol" aria-hidden="true"><i></i><i></i><i></i></span><span class="pad-name">SNARE</span><span class="pad-description">Sharp snap</span>
+            </button>
+            <button class="drum-pad pad-hat" type="button" data-drum="hat" data-key="C" aria-label="Hi-hat, keyboard C">
+              <span class="pad-top"><span class="pad-number">03</span><span class="keycap">C</span></span><span class="pad-symbol hat-symbol" aria-hidden="true"><i></i><i></i></span><span class="pad-name">HI-HAT</span><span class="pad-description">Bright tick</span>
+            </button>
+            <button class="drum-pad pad-clap" type="button" data-drum="clap" data-key="V" aria-label="Clap, keyboard V">
+              <span class="pad-top"><span class="pad-number">04</span><span class="keycap">V</span></span><span class="pad-symbol clap-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pad-name">CLAP</span><span class="pad-description">Wide hit</span>
+            </button>
+            <button class="drum-pad pad-tom" type="button" data-drum="tom" data-key="B" aria-label="Tom drum, keyboard B">
+              <span class="pad-top"><span class="pad-number">05</span><span class="keycap">B</span></span><span class="pad-symbol tom-symbol" aria-hidden="true"><i></i></span><span class="pad-name">TOM</span><span class="pad-description">Round tone</span>
+            </button>
+            <button class="drum-pad pad-rim" type="button" data-drum="rim" data-key="N" aria-label="Rim shot, keyboard N">
+              <span class="pad-top"><span class="pad-number">06</span><span class="keycap">N</span></span><span class="pad-symbol rim-symbol" aria-hidden="true"><i></i><i></i></span><span class="pad-name">RIM</span><span class="pad-description">Dry click</span>
+            </button>
+          </div>
+          <div class="panel-footnote"><span class="footnote-dot"></span> Press <strong>Z X C V B N</strong> or tap a pad to play</div>
+        </section>
+
+        <section class="instrument-panel panel synth-panel" aria-labelledby="synth-title">
+          <div class="section-topline instrument-heading-row">
+            <div class="section-heading">
+              <span class="section-index">03</span>
+              <div><h2 id="synth-title">Synth pad</h2><p>Polyphonic keys · find a melody</p></div>
+            </div>
+            <span class="count-chip synth-count">8 NOTES</span>
+          </div>
+          <div class="synth-controls">
+            <div class="select-control"><label for="scaleSelect">SCALE</label><select id="scaleSelect"><option value="major">C Major</option><option value="minor">C Natural Minor</option><option value="pentatonic">C Major Pentatonic</option><option value="blues">C Minor Blues</option></select></div>
+            <div class="select-control octave-control"><label for="octaveSelect">OCTAVE</label><select id="octaveSelect"><option value="2">02</option><option value="3" selected>03</option><option value="4">04</option><option value="5">05</option></select></div>
+            <div class="select-control waveform-control"><label for="waveformSelect">WAVE</label><select id="waveformSelect"><option value="sine">Sine</option><option value="triangle" selected>Triangle</option><option value="sawtooth">Sawtooth</option><option value="square">Square</option></select></div>
+          </div>
+          <div class="synth-grid" id="synthPads">
+            <button class="synth-pad" type="button" data-note-index="0" data-key="Q"><span class="synth-key">Q</span><span class="note-label">C</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="1" data-key="W"><span class="synth-key">W</span><span class="note-label">D</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="2" data-key="E"><span class="synth-key">E</span><span class="note-label">E</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="3" data-key="R"><span class="synth-key">R</span><span class="note-label">F</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="4" data-key="A"><span class="synth-key">A</span><span class="note-label">G</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="5" data-key="S"><span class="synth-key">S</span><span class="note-label">A</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="6" data-key="D"><span class="synth-key">D</span><span class="note-label">B</span><span class="note-octave">3</span></button>
+            <button class="synth-pad" type="button" data-note-index="7" data-key="F"><span class="synth-key">F</span><span class="note-label">C</span><span class="note-octave">4</span></button>
+          </div>
+          <div class="panel-footnote"><span class="footnote-dot synth-dot"></span> Press <strong>Q W E R A S D F</strong> or hold a pad to sustain</div>
+        </section>
+      </div>
+
+      <section class="sequencer-panel panel" aria-labelledby="sequencer-title">
+        <div class="section-topline sequencer-topline">
+          <div class="section-heading">
+            <span class="section-index">04</span>
+            <div><h2 id="sequencer-title">Step sequencer</h2><p>Build a loop · 16 steps · one bar</p></div>
+          </div>
+          <div class="sequencer-actions">
+            <label class="preset-label" for="presetSelect">PATTERN</label>
+            <select id="presetSelect" class="preset-select"><option value="custom">Custom</option><option value="hiphop">Boom bap</option><option value="four">Four on floor</option><option value="break">Broken beat</option><option value="half">Half-time</option></select>
+            <button class="clear-button" id="clearPatternButton" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6h10M8 6V4h4v2m-6 0 1 10h6l1-10M8.5 9v4m3-4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> CLEAR</button>
+          </div>
+        </div>
+        <div class="sequencer-scroll">
+          <div class="sequencer-grid" id="sequencerGrid" role="group" aria-label="Six drum tracks with sixteen steps each">
+            <div class="sequencer-corner"><span>TRACK</span><span>STEP →</span></div>
+            <div class="step-numbers" id="stepNumbers" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="sequencer-legend"><span><i class="legend-active"></i> ACTIVE STEP</span><span><i class="legend-playhead"></i> PLAYHEAD</span><span class="sequencer-hint">Select cells to add or remove hits</span></div>
+      </section>
+
+      <section class="guide-panel" aria-label="Controls guide">
+        <div class="guide-heading"><span class="guide-icon">?</span><div><strong>QUICK GUIDE</strong><span>Everything at your fingertips</span></div></div>
+        <div class="guide-item"><span class="guide-key">SPACE</span><span>Play / stop loop</span></div>
+        <div class="guide-item"><span class="guide-key">Z – N</span><span>Drum hits</span></div>
+        <div class="guide-item"><span class="guide-key">Q – F</span><span>Synth notes</span></div>
+        <div class="guide-item"><span class="guide-key">CLICK</span><span>Toggle sequencer steps</span></div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>SONORA <span class="footer-separator">/</span> BUILT FOR THE JOY OF PLAYING</span><span>WEB AUDIO API <span class="footer-separator">·</span> NO EXTERNAL AUDIO FILES</span></footer>
+  </div>
+</body>
+</html>
